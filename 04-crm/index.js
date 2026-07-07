@@ -13,6 +13,10 @@ app.set("view engine", "ejs");
 app.use(expressLayouts);
 app.set('layout', 'layouts/base');
 
+app.use(express.urlencoded({
+    extended: true
+}));
+
 const connection = createPool(
     {
         host: process.env.DB_HOST,
@@ -38,6 +42,7 @@ app.get('/customers', async function (req, res) {
         SELECT * FROM Customers
             JOIN Companies ON
                 Customers.company_id = Companies.company_id
+                ORDER BY Customers.first_name, Customers.last_name
         `
     const resposnses = await connection.query({
         "sql": sql,
@@ -49,8 +54,29 @@ app.get('/customers', async function (req, res) {
     });
 })
 
-app.get('customers/create', async function(req, res){
-    res.render('customers/create');
+app.get('/customers/create', async function(req, res){
+    const [companies] = await connection.execute("SELECT * FROM Companies");
+    const [employees] = await connection.execute("SELECT * FROM Employees");
+    res.render('customers/create', {
+        companies, employees
+    });
+})
+
+app.post('/customers/create', async function(req, res){
+    console.log(req.body);
+
+    const sql = `
+        INSERT INTO Customers (first_name, last_name, email, company_id, employee_id)
+            VALUES (?,?,?,?,?);
+    `
+    await connection.execute(sql, [
+        req.body.first_name,
+        req.body.last_name,
+        req.body.email,
+        req.body.company_id,
+        req.body.employee_id
+    ]);
+    res.redirect('/customers');
 })
 
 app.listen(3000, function () {
