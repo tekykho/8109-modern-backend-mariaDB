@@ -54,7 +54,7 @@ app.get('/customers', async function (req, res) {
     });
 })
 
-app.get('/customers/create', async function(req, res){
+app.get('/customers/create', async function (req, res) {
     const [companies] = await connection.execute("SELECT * FROM Companies");
     const [employees] = await connection.execute("SELECT * FROM Employees");
     res.render('customers/create', {
@@ -62,7 +62,7 @@ app.get('/customers/create', async function(req, res){
     });
 })
 
-app.post('/customers/create', async function(req, res){
+app.post('/customers/create', async function (req, res) {
     console.log(req.body);
 
     const sql = `
@@ -76,6 +76,24 @@ app.post('/customers/create', async function(req, res){
         req.body.company_id,
         req.body.employee_id
     ]);
+    res.redirect('/customers');
+})
+
+app.get('/customers/:customer_id/delete', async function (req, res) {
+    const [customers] = await connection.execute(
+        "SELECT * FROM Customers WHERE customer_id = ?", [req.params.customer_id]);
+    
+        const customer = customers[0];
+
+        res.render('customers/delete', {
+        customer
+    });
+})
+
+app.post('/customers/:customer_id/delete', async function(req, res){
+    // res.send("Deleteing customer ID" + req.params.customer_id);
+    const sql = `DELETE FROM Customers WHERE customer_id = ?`;
+    await connection.execute(sql, [req.params.customer_id]);
     res.redirect('/customers');
 })
 
