@@ -44,6 +44,9 @@ app.get('/customers', async function (req, res) {
                 Customers.company_id = Companies.company_id
                 ORDER BY Customers.first_name, Customers.last_name
         `
+
+    // const sql = "SELECT * FROM Customers"
+
     const resposnses = await connection.query({
         "sql": sql,
         "nestTables": true
@@ -82,21 +85,49 @@ app.post('/customers/create', async function (req, res) {
 app.get('/customers/:customer_id/delete', async function (req, res) {
     const [customers] = await connection.execute(
         "SELECT * FROM Customers WHERE customer_id = ?", [req.params.customer_id]);
-    
-        const customer = customers[0];
 
-        res.render('customers/delete', {
+    const customer = customers[0];
+
+    res.render('customers/delete', {
         customer
     });
 })
 
-app.post('/customers/:customer_id/delete', async function(req, res){
+app.post('/customers/:customer_id/delete', async function (req, res) {
     // res.send("Deleteing customer ID" + req.params.customer_id);
     const sql = `DELETE FROM Customers WHERE customer_id = ?`;
     await connection.execute(sql, [req.params.customer_id]);
     res.redirect('/customers');
 })
 
+app.get('/customers/:customer_id/update', async function (req, res) {
+    const [customers] = await connection.execute(
+        "SELECT * FROM Customers WHERE customer_id = ?", [req.params.customer_id]);
+
+    const customer = customers[0];
+    const [companies] = await connection.execute("SELECT * FROM Companies");
+    const [employees] = await connection.execute("SELECT * FROM Employees");
+
+    res.render('customers/update', {
+        customer, companies, employees
+    });
+})
+
+app.post('/customers/:customer_id/update', async function (req, res) {
+    const {first_name, last_name, email, company_id, employee_id} = req.body;
+    const sql = ` UPDATE Customers SET
+        first_name = ?,
+        last_name = ?,
+        email = ?,
+        company_id = ?,
+        employee_id = ?
+        Where customer_id = ?
+    `;
+    await connection.execute(sql, [first_name, last_name, email, company_id, employee_id, req.params.customer_id]);
+    res.redirect('/customers');
+})
+
 app.listen(3000, function () {
     console.log("Server Started");
+
 })

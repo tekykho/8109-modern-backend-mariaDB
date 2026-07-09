@@ -29,9 +29,11 @@
                             <%= c.Companies.name %>
                         </td>
                         <td>
-                            <a class="btn btn-danger btn-sm" 
-                            href="/customers/<%=c.Customers.customer_id%>/delete"/>
-                                Delete
+                            <a class="btn btn-primary btn-sm" href="/customers/<%=c.Customers.customer_id%>/update">
+                                Update </a>
+
+                            <a class="btn btn-danger btn-sm" href="/customers/<%=c.Customers.customer_id%>/delete">
+                                Delete</a>
                         </td>
                     </tr>
                     <% } %>
